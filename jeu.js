@@ -10,8 +10,8 @@ const SV=SAUVEGARDE(CLE,{etat:()=>S,charge:d=>charge(d),change:()=>lieu(),arrive
 const sauve=()=>SV.sauve();
 const charge=d=>{if(d&&d.o&&d.vu)S={...S,...d,o:{...S.o,...d.o}};if(S.cur&&!STORY[S.cur])S.cur=null;PL.plein(S.s);Object.values(S.snaps).forEach(PL.plein)};
 // un chapitre = ses scènes, sa première scène, ses indices et ce qu'il annonce à la fin
-const CHAP=[{ids:Object.keys(STORY),debut:'voiture',ind:Object.keys(INDICES),fin:'Le vendredi est passé.'},{ids:Object.keys(STORY2),debut:'reveil',ind:Object.keys(INDICES2),fin:'La nuit est passée, ou presque.'},{ids:Object.keys(STORY3),debut:'reveil3',ind:Object.keys(INDICES3),fin:'La matinée est passée.'},{ids:Object.keys(STORY4),debut:'table4',ind:Object.keys(INDICES4),fin:'Le samedi est presque fini.'}];
-Object.assign(STORY,STORY2,STORY3,STORY4);Object.assign(INDICES,INDICES2,INDICES3,INDICES4);
+const CHAP=[{ids:Object.keys(STORY),debut:'voiture',ind:Object.keys(INDICES),fin:'Le vendredi est passé.'},{ids:Object.keys(STORY2),debut:'reveil',ind:Object.keys(INDICES2),fin:'La nuit est passée, ou presque.'},{ids:Object.keys(STORY3),debut:'reveil3',ind:Object.keys(INDICES3),fin:'La matinée est passée.'},{ids:Object.keys(STORY4),debut:'table4',ind:Object.keys(INDICES4),fin:'Le samedi est presque fini.'},{ids:Object.keys(STORY5),debut:'plateau5',ind:Object.keys(INDICES5),fin:'La nuit n\u2019est pas finie.'}];
+Object.assign(STORY,STORY2,STORY3,STORY4,STORY5);Object.assign(INDICES,INDICES2,INDICES3,INDICES4,INDICES5);
 // une valeur peut dépendre de l'état
 const val=v=>typeof v=='function'?v(S.s):v;
 const chapDe=id=>Math.max(0,CHAP.findIndex(c=>c.ids.includes(id)));
@@ -22,17 +22,20 @@ const src=k=>'scenes/'+k+'.jpg',precharge=k=>{if(k)new Image().src=src(k)};
 
 /* ---- accueil ---- */
 function arrete(){jeton++;clearInterval(ti);clearTimeout(minut);ti=0;$('mini').hidden=true;$('mini').replaceChildren();$('choix').replaceChildren();$('cons').hidden=true}
-function accueil(){arrete();ecran('accueil');Son.amb('accueil');$('rep').hidden=!S.cur||S.fini&&!suivant();$('rep').textContent=suivant()?`Commencer le chapitre ${chapDe(S.cur)+2}`:'Reprendre ma partie';$('go').textContent=S.cur?'Recommencer depuis le chapitre 1':'Commencer le chapitre 1';$('go').className=$('rep').hidden?'b r':'b';$('dir2').hidden=$('dir3').hidden=$('dir4').hidden=!!S.cur;$('voir').hidden=$('suc0').hidden=!S.s||!Object.keys(S.vu).length;if(S.s)$('nom').value=S.s.p;sur=0;lieu()}
+function accueil(){arrete();ecran('accueil');Son.amb('accueil');$('rep').hidden=!S.cur||S.fini&&!suivant();$('rep').textContent=suivant()?`Commencer le chapitre ${chapDe(S.cur)+2}`:'Reprendre ma partie';$('go').textContent=S.cur?'Recommencer depuis le chapitre 1':'Commencer le chapitre 1';$('go').className=$('rep').hidden?'b r':'b';$('dir2').hidden=$('dir3').hidden=$('dir4').hidden=$('dir5').hidden=!!S.cur;$('voir').hidden=$('suc0').hidden=!S.s||!Object.keys(S.vu).length;if(S.s)$('nom').value=S.s.p;sur=0;lieu()}
 // dit où la partie est gardée, et propose celle du compte si elle arrive tard
 let sur=0;
 function lieu(){const l=SV.lieu(),t=SV.trouvee();$('ou').textContent=t?'Une autre partie a été retrouvée sur ton compte. Choisis celle que tu veux garder.':l=='cherche'?'Je cherche ta partie enregistrée…':l=='ecrit'?'Enregistrement…':l=='oui'?(S.cur?'Ta partie est enregistrée sur ton compte Claude.':''):l=='lent'?'Ton compte Claude met du temps à répondre. Attends un peu avant de recommencer une partie.':!S.cur?'':SV.local()&&!self.claude?'Ta partie est enregistrée dans ce navigateur.':SV.local()?'Ta partie est gardée sur cet appareil seulement. Pour être sûr de la retrouver, copie ton code de reprise dans les réglages.':'Ta partie ne peut pas être gardée ici. Avant de quitter, copie ton code de reprise dans les réglages.';
- $('go').disabled=$('dir2').disabled=$('dir3').disabled=$('dir4').disabled=l=='cherche'&&!S.cur;$('retr').hidden=!t;if(t&&t.cur)$('retr').textContent='Reprendre l\u2019autre partie retrouvée, chapitre '+(chapDe(t.cur)+1);$('ccop').disabled=!S.cur}
-function commence(n){Son.start();const p=$('nom').value.trim().slice(0,14)||'Camille';S.s=neuf(p);S.snaps={};S.fini=false;if(n===2||n===3)depart3(S.s);if(n===3)depart4(S.s);va(CHAP[n||0].debut)}
+ $('go').disabled=$('dir2').disabled=$('dir3').disabled=$('dir4').disabled=$('dir5').disabled=l=='cherche'&&!S.cur;$('retr').hidden=!t;if(t&&t.cur)$('retr').textContent='Reprendre l\u2019autre partie retrouvée, chapitre '+(chapDe(t.cur)+1);$('ccop').disabled=!S.cur}
+function commence(n){Son.start();const p=$('nom').value.trim().slice(0,14)||'Camille';S.s=neuf(p);S.snaps={};S.fini=false;if(n>=2)depart3(S.s);if(n>=3)depart4(S.s);if(n>=4)depart5(S.s);va(CHAP[n||0].debut)}
 // commencer au chapitre 3 sans avoir joué avant : une nuit ordinaire
 function depart3(s){Object.assign(s.f,{accord:1,saitBanque:1,exercice:1,motReveil:1,clochette:1,suitTitouan:1});s.ind.push('roses','pasquier','fabienne','stage');s.tr.didier=1}
 
 // commencer au chapitre 4 : une matinée ordinaire en plus
 function depart4(s){Object.assign(s.f,{placeMoi:1,previensO:1,nadiaVient:1,barreTient:1,karineSait:1,rap3Franc:1});s.ind.push('lundi','matin','cles','marque','compote','dixHeures','numero','boiteT');s.tr.titouan=1;s.tr.oceane=1}
+
+// commencer au chapitre 5 : un samedi après-midi ordinaire en plus
+function depart5(s){Object.assign(s.f,{oceaneSigne:1,feuilleLaissee:1,videoClaire:1,karineTient:1,nuitPharma:1,demandeFrigo:1});s.ind.push('requete','pasChange','onzeVideos','compoteSoir','filmPli')}
 
 function chapitre(){Son.start();const c=suivant();S.fini=false;va(c.debut)}
 
@@ -301,6 +304,8 @@ const PL=PLUS({$,el,MINI,Son,src,mots,val,chapDe,CHAP,cachet,PILULES,etat:()=>S,
 
 MINI4({$,el,MINI,Son,etat:()=>S,jeton:()=>jeton,choisit:(i,k)=>choisit(i,k),effets:c=>effets(c)});
 
+MINI5({$,el,MINI,Son,cachet,PILULES,src,etat:()=>S,jeton:()=>jeton,rapide:()=>JEU.rapide,choisit:(i,k)=>choisit(i,k),effets:c=>effets(c)});
+
 /* ---- bilan et arbre ---- */
 const avis=n=>n>=2?'te fait confiance':n==1?'t\u2019aime bien':n==0?'hésite encore':n==-1?'se méfie de toi':'ne te croit plus';
 const lignes=id=>{const sc=STORY[id];return sc.pieces?Object.entries(sc.pieces).map(([k,p])=>[k,p.l]):sc.ch.map((c,i)=>[i,c.l])};
@@ -339,6 +344,17 @@ function suites4(){const f=S.s.f,I=k=>S.s.ind.includes(k),l=[];
  if(I('kevin'))l.push('Kévin a une fiche signée, avec l\u2019heure, sur ce que Didier sait encore faire.');if(I('saisie'))l.push('Tu sais que Sylvie doit payer mardi.');
  if(f.accuseO)l.push('Tu as demandé à Océane si c\u2019était elle. Elle ne l\u2019oubliera pas.');if(f.reprend||f.oceaneSait)l.push('Océane commence à douter de sa tante.');if(f.promisBanque)l.push('Tu as promis d\u2019emmener Didier à la banque lundi, même s\u2019il te prend pour le plombier.');
  l.push(I('filmPli')?'Quelqu\u2019un a ouvert la compote de Didier cet après-midi.':'Quelque chose avait changé dans le frigo. Tu n\u2019as pas trouvé quoi.');l.push('Sylvie dort ici cette nuit.');l.push(compteInd(3));return l}
+function suites5(){const f=S.s.f,I=k=>S.s.ind.includes(k),l=[],d=DOSE(S.s);
+ l.push(d==0?'Didier n\u2019a rien avalé de suspect ce soir. Et pourtant, il ne se lève pas.':d<1?'Didier a mangé la moitié de la compote.':d==1?(f.donneTout?'Didier a avalé le petit blanc à la lune. C\u2019est toi qui as porté le plateau.':'Didier a mangé toute la compote.'):'Didier a avalé le petit blanc, et la compote par-dessus. Le 15 te demandera ce que tu as vu.');
+ if(f.gardeBlanc)l.push('Le petit blanc de ce soir est dans ta poche. Sylvie l\u2019a compté.');if(f.leurrePil)l.push(f.passeVu?'Tu as échangé le comprimé. Sylvie t\u2019a peut-être vu faire.':'Tu as échangé le comprimé. Personne ne le sait.');
+ if(f.didierPil)l.push('Le petit blanc est dans la casquette de Didier.');if(f.pilPerdue)l.push('Le petit blanc est parti dans l\u2019évier, avec Sylvie devant.');
+ if(f.ditHaut)l.push('Toute la famille sait que tu ne crois plus au pilulier.');if(f.echantillon)l.push('Il y a un bol de compote sous ton lit. Quelqu\u2019un pourra l\u2019analyser.');
+ if(f.saitDormir)l.push('Madame Aubry a laissé le téléphone à côté de son lit.');else l.push('Tu n\u2019as appelé personne. Tu ne sais pas encore à quoi sert le petit blanc.');
+ if(f.saitSignes)l.push('Tu sais à quel moment il faut faire le 15.');if(f.promesseT5)l.push('Tu as promis à Titouan de dire qu\u2019il n\u2019y est pour rien.');else if(f.laisseT)l.push('Titouan ne t\u2019a dit qu\u2019un mot. Il attend de voir ce que tu en fais.');else if(f.presseT)l.push('Titouan sait que tu veux le faire parler.');
+ l.push(f.cahier5Vrai?'Ta page du samedi dit exactement ce que tu as vu.':f.cahier5Faux?'Ta page du samedi est fausse, et elle est signée. Le médecin la lira.':'Ta page du samedi est vague. On te demandera pourquoi.');
+ if(f.goute)l.push('Tu sais ce que ça fait, au réveil. Tu l\u2019as écrit, ou pas.');if(f.planMatin)l.push('Didier devait faire semblant d\u2019aller mal, dimanche matin.');if(f.surCote)l.push('Didier dort sur le côté. C\u2019est toi qui l\u2019as tourné.');
+ if(I('presse'))l.push('Le presse-ail est dans ta chambre, dans son essuie-tout.');if(I('lunesParties'))l.push(PREUVE5(S.s)?'Les lunes ont disparu du pilulier, mais il en reste une trace quelque part.':'Les lunes ont disparu du pilulier. Il ne te reste que ta parole.');if(f.piegeCase)l.push('Dans la case de dimanche, un comprimé tient debout. S\u2019il tombe, quelqu\u2019un sera revenu.');
+ l.push(compteInd(4));return l}
 function suites(){const s=S.s,f=s.f,c=s.cahier,l=[];
  l.push(f.passeDit?'Karine sait, pour Madame Jouve. C\u2019est dans ton dossier.':'Ton dossier dit que tu n\u2019as jamais eu de problème. Le cahier de Madame Jouve dit autre chose.');
  l.push({donne:'Tu as écrit « donné », pas « pris ».',pris:'Tu as écrit « pris ». Tu l\u2019as signé.',gorgees:'Tu as écrit qu\u2019il avait bu trois fois pour quatre comprimés. Sylvie l\u2019a lu.'}[c.prise]||'');
@@ -353,7 +369,7 @@ function bilan(n){arrete();vu=typeof n=='number'?n:chapDe(S.cur);ecran('fin');So
  $('fsu').hidden=!(ici&&suivant());$('fsu').textContent=`Continuer avec le chapitre ${vu+2}`;$('fre').className=$('fsu').hidden?'b r':'b';
  const autre=CHAP.map((c,i)=>i).filter(i=>i!=vu&&S.vu[CHAP[i].debut]);$('fch').hidden=!autre.length;const ap=autre.find(i=>i>vu)??autre[0];$('fch').textContent=`Voir le chapitre ${ap+1}`;$('fch').onclick=()=>bilan(ap);
  const rel=$('rel');rel.replaceChildren();for(const k in PERSOS){const d=el('div'),i=el('img'),nom=PERSOS[k][0];i.src=src('portrait-'+k);i.alt='';d.append(i,el('h3','',nom));const p=el('p');p.append(el('b','',avis(s.tr[k])));d.append(p);s.mem.filter(m=>(m[2]||0)==vu&&(m[0].startsWith(nom)||m[0].startsWith('Tout')&&k!='karine'&&k!='bilal'||k=='karine'&&m[0].startsWith('Le dossier')||k=='sylvie'&&m[0].includes('Sylvie aussi'))).forEach(m=>d.append(el('p','',mots(m[1]))));rel.append(d)}
- $('bsuit').hidden=!clos;$('bsuit').firstElementChild.textContent=['Ce qui te suivra dans le chapitre 2','Ce qui te suivra samedi','Ce qui te suivra à table','Ce qui te suivra ce soir'][vu];PL.bilan(vu,clos);$('suit').replaceChildren(...[...PL.suites(vu),...[suites,suites2,suites3,suites4][vu]()].map(t=>el('li','',t)));
+ $('bsuit').hidden=!clos;$('bsuit').firstElementChild.textContent=['Ce qui te suivra dans le chapitre 2','Ce qui te suivra samedi','Ce qui te suivra à table','Ce qui te suivra ce soir','Ce qui te suivra dans la chambre de Didier'][vu];PL.bilan(vu,clos);$('suit').replaceChildren(...[...PL.suites(vu),...[suites,suites2,suites3,suites4,suites5][vu]()].map(t=>el('li','',t)));
  const L=C.ids,nS=L.filter(k=>S.vu[k]).length,nO=L.reduce((a,k)=>a+lignes(k).filter(([i])=>S.vu[k+':'+i]).length,0),tO=L.reduce((a,k)=>a+lignes(k).length,0);
  $('stat').textContent=`Ton chemin est en jaune. Tu as découvert ${nS} scènes sur ${L.length} et ${nO} choix sur ${tO}. Le reste attend une autre partie. Touche « Rejouer ce choix » sous une scène pour repartir de là : ce que tu as découvert reste gagné.`;arbre()}
 let zoom=1;function arbre(){const pl=$('plan'),W=250,GX=96,ids=CHAP[vu].ids,pris=new Set(S.s.hist.map(h=>h[0]+':'+h[1])),chemin=new Set(S.s.hist.map(h=>h[0]));if(S.cur)chemin.add(S.cur);
@@ -379,7 +395,7 @@ document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target==d)d.cl
 $('go').onclick=()=>{if(S.cur&&!S.fini&&!sur){sur=1;$('go').textContent='Oui, effacer ma partie et recommencer';return}if(SV.trouvee())SV.choisit(false);commence(0)};$('retr').onclick=()=>{SV.choisit(true);applique();accueil()};
 $('ccop').onclick=async()=>{const c=await SV.code();$('ccode').value=c;let ok=false;try{await navigator.clipboard.writeText(c);ok=true}catch{$('ccode').focus();$('ccode').select()}$('cinf').textContent=ok?'Code copié. Colle-le dans une note ou un message pour le garder.':'Ton code est dans la case : copie-le et garde-le.'};
 $('crep').onclick=async()=>{const ok=await SV.lireCode($('ccode').value);if(!ok){$('cinf').textContent='Ce code ne marche pas. Vérifie qu\u2019il est collé en entier.';return}applique();$('ccode').value='';$('dopt').close();accueil()};
-$('dir2').onclick=()=>commence(1);$('dir3').onclick=()=>commence(2);$('dir4').onclick=()=>commence(3);$('rep').onclick=()=>{Son.start();if(suivant())return chapitre();S.s=copie(S.snaps[S.cur]);entre(S.cur)};$('voir').onclick=()=>bilan();$('fsu').onclick=chapitre;$('opt0').onclick=$('bopt').onclick=reglages;$('bcar').onclick=()=>PL.carnet();$('bpas').onclick=passe;$('bacc').onclick=$('fac').onclick=accueil;
+$('dir2').onclick=()=>commence(1);$('dir3').onclick=()=>commence(2);$('dir4').onclick=()=>commence(3);$('dir5').onclick=()=>commence(4);$('rep').onclick=()=>{Son.start();if(suivant())return chapitre();S.s=copie(S.snaps[S.cur]);entre(S.cur)};$('voir').onclick=()=>bilan();$('fsu').onclick=chapitre;$('opt0').onclick=$('bopt').onclick=reglages;$('bcar').onclick=()=>PL.carnet();$('bpas').onclick=passe;$('bacc').onclick=$('fac').onclick=accueil;
 $('fre').onclick=()=>{$('nom').value=S.s.p;commence()};$('zm').onclick=()=>{zoom=zoom==1?0:1;echelle()};
 $('bas').onclick=avance;$('suite').onclick=e=>{e.stopPropagation();avance()};$('stage').onclick=avance;$('nom').onkeydown=e=>{if(e.key=='Enter')$('rep').hidden?$('go').click():$('rep').click()};
 addEventListener('keydown',e=>{if($('jeu').hidden||document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||!$('mini').hidden)return;const b=$('choix').children;if(b.length){const n=+e.key;if(n&&b[n-1])b[n-1].click();return}if((e.key==' '||e.key=='Enter'||e.key=='ArrowRight')&&!e.target.closest('#haut')){e.preventDefault();if(!e.repeat)avance()}});
